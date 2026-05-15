@@ -1,0 +1,74 @@
+{
+  "version": "1.0",
+  "canvas": {
+    "id": "paper_master",
+    "width_px": 3600,
+    "height_px": 1560,
+    "page_width_in": 15.8,
+    "page_height_in": 6.85,
+    "background": "#FFFFFF"
+  },
+  "style_tokens": {
+    "main_flow": "#2F5D8C",
+    "core_module": "#3C8DAD",
+    "edge_module": "#234E70",
+    "power_flow": "#C98B3E",
+    "text": "#1F2937",
+    "secondary_background": "#F5F8FB",
+    "font_cn": "Noto Sans CJK SC",
+    "font_en": "Arial"
+  },
+  "nodes": [
+    {
+      "id": "module_example",
+      "type": "rounded_rect",
+      "x": 450,
+      "y": 335,
+      "w": 610,
+      "h": 450,
+      "text": "模块标题\\n模块说明",
+      "fill": "#E8F4F8",
+      "stroke": "#3C8DAD",
+      "stroke_width": 4,
+      "radius": 32,
+      "font_family": "Noto Sans CJK SC",
+      "font_size": 31,
+      "font_weight": 700,
+      "z_index": 10
+    }
+  ],
+  "connectors": [
+    {
+      "id": "connector_example",
+      "from": "module_a",
+      "to": "module_b",
+      "route": [
+        [
+          1060,
+          560
+        ],
+        [
+          1180,
+          560
+        ]
+      ],
+      "stroke": "#2F5D8C",
+      "stroke_width": 7,
+      "dash": false,
+      "arrow": "end",
+      "label": "连接标签",
+      "label_x": 1120,
+      "label_y": 525
+    }
+  ],
+  "export": {
+    "required": [
+      "png",
+      "svg",
+      "vsdx",
+      "drawio",
+      "vsdx_export_check_png"
+    ],
+    "rule": "All outputs must be generated from this master."
+  }
+}
