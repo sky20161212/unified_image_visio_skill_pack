@@ -1,0 +1,7 @@
+interface:
+  display_name: "Unified Image Visio"
+  short_description: "Generate polished diagram exports and truly editable Visio files from one scene source."
+  default_prompt: "Use $unified_image_visio to rebuild the diagram as Visio-native shapes and connectors, then export editable VSDX together with PNG and SVG."
+
+policy:
+  allow_implicit_invocation: true
