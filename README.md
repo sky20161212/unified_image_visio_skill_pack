@@ -1,117 +1,105 @@
-# unified_image_visio Skill 使用说明
+# unified_image_visio
 
-这是一个可复制到其他项目中的通用 skill，用于生成“图片和 Visio 可编辑文件样式一致”的技术架构图。
+这是一个给 Codex / Claude Code 一类代理使用的 Visio 技能包，目标不是“导出一个能打开的 `.vsdx`”，而是“导出一个后续真的好改的 `.vsdx`”。
 
-## 你拿到的文件
+这次优化重点放在两个地方：
 
-```text
-unified_image_visio_skill_pack/
-├── unified_image_visio/
-│   └── SKILL.md
-├── examples/
-│   └── example_prompt.md
-├── templates/
-│   ├── unified_master_schema_example.json
-│   └── delivery_checklist.md
-└── README_使用说明.md
+- 重写技能规则，明确禁止“先出图片，再凑一个假的可编辑 Visio”
+- 在渲染器里优先把普通流程线升级成真正的 Visio connector，让后续拖框、改线更顺手
+
+## 适用场景
+
+- 技术架构图
+- 流程图
+- 系统框图
+- 论文模块图
+- 任何要求同时交付 `png/svg/vsdx`，并且希望 Visio 里还能继续编辑的图
+
+## 这版和原版的区别
+
+原先常见的问题是：
+
+- 规则说了“要可编辑”，但没有把“哪些线必须是 connector”讲清楚
+- 代理容易为了对齐视觉效果，画出很多不利于后续调整的线段
+- 文档本身编码和结构也不够稳定，不利于后续复用
+
+现在这版补了：
+
+- 新的 `SKILL.md`，把交付标准和返工条件写清楚
+- `scene_to_visio.py` 中的 connector 选择逻辑
+- 一个最小回归测试，防止普通流程线再次退回到不易调整的实现
+
+## 连线策略
+
+默认建议：
+
+- `dynamic_connector`
+  用于普通框到框的流程线，后续在 Visio 里拖动节点时更容易一起调整
+- `arrow_connector`
+  用于仍然是箭头，但需要固定路线或明确拐点的情况；如果路线必须固定，请提供 `points`
+- `line_segment`
+  用于装饰线、总线短线、括号、视觉辅助线等非“真正连接器”
+
+一句话判断：
+
+- 以后要在 Visio 里继续拖着改：优先 `dynamic_connector`
+- 现在这条线的具体路径不能乱：`arrow_connector` + `points`
+- 这根本不是连接器：`line_segment`
+
+## 依赖
+
+- Windows
+- Microsoft Visio 桌面版
+- Python 3.10+
+- `pywin32`
+
+安装依赖：
+
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-## 最推荐的使用方式
+## 快速检查环境
 
-在任何 AI 绘图 / 文档 / 代码生成环境中，先上传或粘贴：
-
-```text
-unified_image_visio/SKILL.md
+```powershell
+python .\scripts\check_visio_env.py
 ```
 
-然后在你的任务前加一句：
+## 快速使用
 
-```text
-请严格按照 unified_image_visio skill 执行：先建立统一母版，再从同一母版导出 PNG、SVG、VSDX、draw.io，确保图片与 Visio 可编辑文件样式一致。
+1. 校验 scene
+
+```powershell
+python .\scripts\scene_validate.py .\templates\examples\basic_flow.scene.json
 ```
 
-## 适合哪些任务
+2. 渲染成 Visio
 
-适合：
-
-- 论文架构图
-- PPT 系统图
-- Visio 可编辑流程图
-- draw.io 架构图
-- 算法管线图
-- 硬件系统框图
-- 数据流 / 供电流图
-- 工程系统总览图
-
-不适合：
-
-- 只要一张艺术风格图片的任务
-- 不需要可编辑文件的纯插画任务
-- 不需要坐标一致性的普通草图
-
-## 标准调用模板
-
-```text
-请使用 unified_image_visio skill。
-
-目标：生成一张技术架构图，并同时交付 PNG、SVG、VSDX、draw.io。
-
-硬性要求：
-1. 不要分别生成图片和 Visio。
-2. 必须先建立统一矢量母版。
-3. PNG、SVG、VSDX、draw.io 必须由同一个母版导出。
-4. 图片和 VSDX 导出图的布局、颜色、线宽、圆角、字体层级、箭头和标签位置必须一致。
-5. VSDX 中所有模块、文字、箭头、图例必须可编辑。
-6. 禁止把整张图片贴进 VSDX 冒充可编辑文件。
-7. 必须提供 VSDX 导出检查图。
-
-请先输出母版对象表和排版方案，再生成文件。
+```powershell
+python .\scripts\scene_to_visio.py .\templates\examples\basic_flow.scene.json --output-dir .\exports --basename basic_flow
 ```
 
-## 给设计师或工程师使用
+3. 验收
 
-如果你把这个 skill 交给设计师或工程师，可以这样说：
+- 逐个选中框、线、文字，确认不是整图贴进去
+- 拖动一个主框，确认普通流程线仍然容易调整
+- 看导出的 PNG，确认视觉没有跑偏
 
-```text
-请不要用“截图 + 临摹”的方式做 Visio。
-请先做一个矢量母版，母版中每个对象都有明确坐标、尺寸、颜色和文字样式。
-最终 PNG、SVG、VSDX、draw.io 都从这个母版导出。
-交付时附上 VSDX 导出检查图，证明图片和可编辑文件一致。
+## 包内关键文件
+
+- `SKILL.md`
+- `scripts/scene_to_visio.py`
+- `scripts/scene_validate.py`
+- `scripts/scene_audit.py`
+- `references/scene-schema.md`
+- `templates/visio_components.json`
+
+## 安装成技能
+
+把整个 `unified_image_visio` 文件夹放到你的技能目录里即可，例如：
+
+```powershell
+Copy-Item -Recurse -Force .\unified_image_visio "$env:USERPROFILE\.codex\skills\unified_image_visio"
 ```
 
-## 给 AI Agent 使用
-
-如果 AI Agent 支持文件读写，可以要求它按这个流程：
-
-1. 读取 `SKILL.md`
-2. 建立 `master.json`
-3. 根据 `master.json` 生成 SVG
-4. 从 SVG 导出 PNG
-5. 根据同一坐标生成 VSDX 或 draw.io
-6. 从 VSDX / draw.io 导出检查 PNG
-7. 对比检查图和母版 PNG
-8. 打包交付
-
-## 交付文件建议结构
-
-```text
-outputs/
-├── paper/
-│   ├── architecture_paper.png
-│   ├── architecture_paper.svg
-│   ├── architecture_paper_editable.vsdx
-│   └── architecture_paper_editable.drawio
-├── ppt/
-│   ├── architecture_ppt.png
-│   ├── architecture_ppt.svg
-│   ├── architecture_ppt_editable.vsdx
-│   └── architecture_ppt_editable.drawio
-├── export_check/
-│   ├── paper_vsdx_export_check.png
-│   └── ppt_vsdx_export_check.png
-└── README_生成说明与一致性自检.md
-```
-
-## 一句话记忆
-
-> 图片和 Visio 必须同源，不许各画各的。
+之后在对话里调用 `unified_image_visio` 这个 skill。
